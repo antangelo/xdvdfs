@@ -220,9 +220,6 @@ mod test {
         let res = table
             .dirent_search_next_offset::<()>(&dirent, "Bc")
             .expect("Dirent search should succeed");
-        let mut dirent_name = [0u8; 256];
-        dirent_name[0] = 'B' as u8;
-        dirent_name[1] = 'c' as u8;
         assert_eq!(res, DirentSearchResult::Found);
     }
 
@@ -457,9 +454,6 @@ mod test {
 
         let res =
             block_on(table.find_dirent(dev.as_mut_slice(), "bd")).expect("Search should succeed");
-        let mut dirent_name = [0u8; 256];
-        dirent_name[0] = 'B' as u8;
-        dirent_name[1] = 'd' as u8;
         assert_eq!(
             res,
             DirectoryEntryNode {
@@ -651,9 +645,6 @@ mod test_with_write {
 
         let res =
             block_on(table.walk_path(&mut dev, "/Bd/CE/Ac")).expect("Path walk should succeed");
-        let mut dirent_name = [0u8; 256];
-        dirent_name[0] = 'A' as u8;
-        dirent_name[1] = 'c' as u8;
         assert_eq!(
             res,
             DirectoryEntryNode {

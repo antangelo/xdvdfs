@@ -108,9 +108,7 @@ where
         // FIXME: Set timestamp
         let root_table = layout::DirectoryEntryTable::new(root_dirtab_size, root_dirtab_sector);
         let volume_info = layout::VolumeDescriptor::new(root_table);
-        let volume_info = volume_info
-            .serialize()
-            .map_err(|_| FileStructureError::SerializationError)?;
+        let volume_info = volume_info.serialize();
         self.image
             .write(32 * layout::SECTOR_SIZE as u64, &volume_info)
             .await

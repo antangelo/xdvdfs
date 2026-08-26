@@ -1,11 +1,10 @@
 use core::fmt::Display;
 
 use proc_bitfield::bitfield;
-use serde::{Deserialize, Serialize};
 
 bitfield!(
 #[repr(C)]
-#[derive(Deserialize, Serialize, Copy, Clone, Eq, PartialEq, Hash)]
+#[derive(Copy, Clone, Eq, PartialEq, Hash)]
 pub struct DirentAttributes(pub u8): Debug {
     pub attrs: u8 @ ..,
 

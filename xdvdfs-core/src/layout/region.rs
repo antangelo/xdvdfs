@@ -1,4 +1,3 @@
-use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 use super::SECTOR_SIZE_U64;
@@ -14,7 +13,7 @@ pub struct OutOfBounds {
 /// size.
 #[repr(C)]
 #[repr(packed)]
-#[derive(Deserialize, Serialize, Debug, Copy, Clone, Eq, PartialEq, Hash)]
+#[derive(Debug, Copy, Clone, Eq, PartialEq, Hash)]
 pub struct DiskRegion {
     pub sector: u32,
     pub size: u32,

@@ -15,8 +15,7 @@ impl DirectoryEntryNode {
             .await
             .map_err(DirectoryEntryReadError::IOError)?;
 
-        let dirent = Self::deserialize(&dirent_buf, offset)
-            .map_err(|_| DirectoryEntryReadError::DeserializationFailed)?;
+        let dirent = Self::deserialize(&dirent_buf, offset);
         let Some(mut dirent) = dirent else {
             return Ok(None);
         };
