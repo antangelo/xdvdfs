@@ -22,21 +22,18 @@ impl DirectoryEntryNode {
     /// containing a DirectoryEntryDiskNode. This does not
     /// populate the dirent name. Returns None if the node
     /// is empty.
-    pub fn deserialize(
-        dirent_buf: &[u8; 0xe],
-        offset: u64,
-    ) -> Result<Option<Self>, bincode::Error> {
+    pub fn deserialize(dirent_buf: &[u8; 0xe], offset: u64) -> Option<Self> {
         // Empty directory entries are filled with 0xff or 0x00
         if dirent_buf == &[0xff; 0xe] || dirent_buf == &[0x00; 0xe] {
-            return Ok(None);
+            return None;
         }
 
-        let node = DirectoryEntryDiskNode::deserialize(dirent_buf)?;
-        Ok(Some(Self {
+        let node = DirectoryEntryDiskNode::deserialize(dirent_buf);
+        Some(Self {
             node,
             name: [0; 256],
             offset,
-        }))
+        })
     }
 
     pub fn name_slice(&self) -> &[u8] {
@@ -66,35 +63,34 @@ mod test {
     fn test_layout_dirent_node_deserialize_empty_ff_filled() {
         let dirent_buf = [0xff; 0xe];
         let dirent_node = DirectoryEntryNode::deserialize(&dirent_buf, 10);
-        assert!(dirent_node.is_ok_and(|node| node == None));
+        assert_eq!(dirent_node, None);
     }
 
     #[test]
     fn test_layout_dirent_node_deserialize_empty_zero_filled() {
         let dirent_buf = [0x00; 0xe];
         let dirent_node = DirectoryEntryNode::deserialize(&dirent_buf, 10);
-        assert!(dirent_node.is_ok_and(|node| node == None));
+        assert_eq!(dirent_node, None);
     }
 
     #[test]
     fn test_layout_dirent_node_deserialize_entry() {
         let mut dirent_buf = [0x00; 0xe];
-        dirent_buf[0] = 1;
-        dirent_buf[1] = 1;
-        dirent_buf[2] = 2;
-        dirent_buf[3] = 2;
-        dirent_buf[4] = 3;
-        dirent_buf[8] = 4;
+        dirent_buf[0] = 0x34;
+        dirent_buf[1] = 0x12;
+        dirent_buf[2] = 0x78;
+        dirent_buf[3] = 0x56;
+        dirent_buf[4..8].copy_from_slice(&0x11223344u32.to_le_bytes());
+        dirent_buf[8..12].copy_from_slice(&0x55667788u32.to_le_bytes());
         dirent_buf[12] = 0;
         dirent_buf[13] = 5;
 
-        let dirent_node = DirectoryEntryNode::deserialize(&dirent_buf, 10)
-            .expect("Node should deserialize correctly")
-            .expect("Node should be present");
-        assert_eq!({ dirent_node.node.left_entry_offset }, 257);
-        assert_eq!({ dirent_node.node.right_entry_offset }, 514);
-        assert_eq!({ dirent_node.node.dirent.data.sector }, 3);
-        assert_eq!({ dirent_node.node.dirent.data.size }, 4);
+        let dirent_node =
+            DirectoryEntryNode::deserialize(&dirent_buf, 10).expect("Node should be present");
+        assert_eq!({ dirent_node.node.left_entry_offset }, 0x1234);
+        assert_eq!({ dirent_node.node.right_entry_offset }, 0x5678);
+        assert_eq!({ dirent_node.node.dirent.data.sector }, 0x11223344);
+        assert_eq!({ dirent_node.node.dirent.data.size }, 0x55667788);
         assert_eq!(dirent_node.node.dirent.attributes.attrs(), 0);
         assert_eq!(dirent_node.node.dirent.filename_length, 5);
         assert_eq!(dirent_node.offset, 10);

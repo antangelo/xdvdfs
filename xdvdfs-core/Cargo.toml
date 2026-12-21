@@ -13,10 +13,8 @@ homepage.workspace = true
 exclude = ["**/*.iso", "**/*.xiso"]
 
 [dependencies]
-bincode = "1.3.3"
 proc-bitfield = "0.2.2"
 serde = { version = "1.0.159", default-features = false, features = ["derive", "alloc"] }
-serde-big-array = "0.5.1"
 async-trait = { version = "0.1.68" }
 encoding_rs = "0.8.32"
 maybe-async = "0.2.7"

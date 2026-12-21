@@ -101,9 +101,7 @@ fn serialize_dirent_disk_node(
     dirent: DirectoryEntryDiskNode,
     name_bytes: &[u8],
 ) -> Result<(), FileStructureError> {
-    dirent
-        .serialize_into(table)
-        .map_err(|_| FileStructureError::SerializationError)?;
+    dirent.serialize_into(table);
 
     let name_len = dirent.dirent.filename_length as usize;
     table[0xe..(0xe + name_len)].copy_from_slice(&name_bytes[0..name_len]);
@@ -442,7 +440,7 @@ mod test {
         let mut buffer = alloc::vec![0xff; 2048 + 0xe + 10];
         assert!(serialize_dirent_disk_node(&mut buffer[2048..], node, name_bytes).is_ok());
         assert_eq!(&buffer[0..2048], alloc::vec![0xff; 2048]);
-        assert_eq!(&buffer[2048..(2048 + 0xe)], node.serialize().unwrap());
+        assert_eq!(&buffer[2048..(2048 + 0xe)], node.serialize());
         assert_eq!(&buffer[(2048 + 0xe)..], name_bytes);
     }
 
@@ -467,7 +465,7 @@ mod test {
         let mut buffer = alloc::vec![0xff; 2048 + 0xe + 11 + 3];
         assert!(serialize_dirent_disk_node(&mut buffer[2048..], node, name_bytes).is_ok());
         assert_eq!(&buffer[0..2048], alloc::vec![0xff; 2048]);
-        assert_eq!(&buffer[2048..(2048 + 0xe)], node.serialize().unwrap());
+        assert_eq!(&buffer[2048..(2048 + 0xe)], node.serialize());
         assert_eq!(&buffer[(2048 + 0xe)..(2048 + 0xe + 11)], name_bytes);
         assert_eq!(&buffer[(2048 + 0xe + 11)..], &[0xff, 0xff, 0xff]);
     }

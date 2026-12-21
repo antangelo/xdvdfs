@@ -30,10 +30,12 @@ pub async fn read_volume<BDR: BlockDeviceRead + ?Sized>(
         .await
         .map_err(|_| VolumeError::InvalidVolume)?;
 
-    VolumeDescriptor::deserialize(&buffer)
-        .ok()
-        .filter(VolumeDescriptor::is_valid)
-        .ok_or(VolumeError::InvalidVolume)
+    let volume = VolumeDescriptor::deserialize(&buffer);
+    if volume.is_valid() {
+        Ok(volume)
+    } else {
+        Err(VolumeError::InvalidVolume)
+    }
 }
 
 #[cfg(all(test, feature = "std"))]

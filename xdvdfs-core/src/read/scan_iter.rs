@@ -48,8 +48,7 @@ impl<BDR: BlockDeviceRead + ?Sized> DirentScanIter<'_, BDR> {
             buf.copy_from_slice(&self.sector_buf[self.offset..name_offset]);
 
             let img_offset = (self.sector as u64 * SECTOR_SIZE_U64) + self.offset as u64;
-            let dirent = DirectoryEntryNode::deserialize(&buf, img_offset)
-                .map_err(|_| DirectoryEntryReadError::DeserializationFailed)?;
+            let dirent = DirectoryEntryNode::deserialize(&buf, img_offset);
             let Some(mut dirent) = dirent else {
                 // If we find an empty record, but we still have sectors to go,
                 // advance the sector count and retry

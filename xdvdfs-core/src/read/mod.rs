@@ -21,8 +21,6 @@ pub use volume::*;
 pub enum DirectoryEntryReadError<E> {
     #[error("io error")]
     IOError(#[source] E),
-    #[error("deserialization failed")]
-    DeserializationFailed,
 }
 
 /// Error states that occur when walking a directory

@@ -18,8 +18,6 @@ mod progress_info;
 /// around the write module without having to carry around the generics.
 #[derive(Error, Debug, PartialEq, Eq)]
 pub enum FileStructureError {
-    #[error("serialization failed")]
-    SerializationError,
     #[error(transparent)]
     FileNameError(#[from] NameEncodingError),
     #[error("file name already exists")]
