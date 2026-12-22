@@ -2052,6 +2052,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "xdvdfs-cci"
+version = "0.9.0"
+dependencies = [
+ "lz4_flex",
+ "thiserror 2.0.15",
+]
+
+[[package]]
 name = "xdvdfs-cli"
 version = "0.9.0"
 dependencies = [
@@ -2066,6 +2074,7 @@ dependencies = [
  "serde",
  "toml",
  "xdvdfs",
+ "xdvdfs-cci",
 ]
 
 [[package]]
